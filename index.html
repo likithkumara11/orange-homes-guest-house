@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orange Homes Guest House · Daily stays in Madhapur, HITEC City, Hyderabad</title>
+<meta name="description" content="Orange Homes Guest House: a demo website for a daily-stay guest house in HITEC City, Hyderabad. All contact details, prices and the address are sample data.">
+<meta property="og:title" content="Orange Homes Guest House">
+<meta property="og:description" content="Daily stays in the heart of HITEC City, Hyderabad.">
+<meta property="og:image" content="images/building.svg">
+<link rel="icon" href="images/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1C1B19;
+  --muted: #5C5A55;
+  --soft: #3A3935;
+  --line: #E2E0DA;
+  --sand: #F5F4F0;
+  --teal: #0F6E66;
+  --teal-dark: #0B524C;
+  --teal-light: #EAF5F3;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: 'Inter', sans-serif; color: var(--ink); line-height: 1.5; background: #FFFFFF; }
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+.wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+.display { font-family: 'Space Grotesk', sans-serif; font-weight: 700; line-height: 1.1; margin: 0; }
+h2.display { font-size: clamp(28px, 4vw, 36px); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; border-radius: 12px; font-size: 16px; font-weight: 600; text-decoration: none; }
+.btn-teal { background: var(--teal); color: #FFFFFF; }
+.btn-teal:hover { background: var(--teal-dark); }
+.btn-light { background: #FFFFFF; color: var(--ink); border: 1.5px solid #CFCCC4; }
+.btn-dark { background: var(--ink); color: #FFFFFF; }
+.btn-white { background: #FFFFFF; color: var(--teal-dark); }
+.btn-outline { border: 1.5px solid #FFFFFF; color: #FFFFFF; }
+.photo { position: relative; overflow: hidden; border-radius: 16px; background: var(--line); color: var(--muted); font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.demo { background: #FFF4E5; color: #8A4B00; font-size: 14px; font-weight: 500; text-align: center; padding: 8px 16px; border-bottom: 1px solid #F3D9B5; }
+.top { border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; padding-bottom: 14px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.brand-logo { width: 48px; height: 48px; border-radius: 10px; background: var(--teal-light); object-fit: contain; }
+.brand-name { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; }
+.menu { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; font-size: 15px; font-weight: 500; }
+.menu a { text-decoration: none; }
+.menu a:hover { color: var(--teal-dark); }
+.menu .btn { min-height: 44px; }
+
+.hero { background: var(--sand); }
+.hero .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 48px; padding-top: 64px; padding-bottom: 64px; }
+.hero-text { flex: 1 1 400px; display: flex; flex-direction: column; gap: 18px; }
+.eyebrow { font-size: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal-dark); }
+.hero h1 { font-size: clamp(36px, 6vw, 52px); }
+.hero p { margin: 0; font-size: 18px; color: var(--soft); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.hero .photo { flex: 1 1 400px; aspect-ratio: 4 / 3; border-radius: 18px; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; padding-top: 32px; padding-bottom: 32px; }
+.fact { display: flex; flex-direction: column; gap: 2px; padding: 18px; border-radius: 14px; border: 1px solid var(--line); }
+.fact strong { font-family: 'Space Grotesk', sans-serif; font-size: 24px; }
+.fact span { font-size: 14px; color: var(--muted); }
+
+.section { padding-top: 48px; padding-bottom: 56px; display: flex; flex-direction: column; gap: 24px; }
+.sand { background: var(--sand); }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.gallery .photo { aspect-ratio: 4 / 3; border-radius: 14px; }
+.room { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px; border-radius: 14px; background: var(--sand); }
+.room-name { font-size: 20px; font-weight: 700; }
+.room-info { font-size: 15px; color: var(--muted); }
+.room-price { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; }
+.room-price small { font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 500; color: var(--muted); }
+
+.steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.steps li { display: flex; flex-direction: column; gap: 8px; padding: 22px; border-radius: 14px; background: #FFFFFF; }
+.steps .num { font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; color: var(--teal); }
+.steps strong { font-size: 18px; }
+.steps span { font-size: 15px; color: var(--soft); }
+
+.where { display: flex; flex-wrap: wrap; align-items: center; gap: 40px; padding-top: 56px; padding-bottom: 56px; }
+.where-text { flex: 1 1 360px; display: flex; flex-direction: column; gap: 14px; }
+.where-text address { font-style: normal; font-size: 17px; color: var(--soft); }
+.where-text p { margin: 0; font-size: 16px; color: var(--soft); }
+.where-text .btn { align-self: flex-start; }
+.where .photo { flex: 1 1 400px; aspect-ratio: 16 / 10; border-radius: 18px; }
+
+.book { background: var(--teal); color: #FFFFFF; }
+.book .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding-top: 56px; padding-bottom: 56px; }
+.book p { margin: 8px 0 0; font-size: 17px; color: #D7EEEA; }
+
+.foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 24px; padding-bottom: 24px; font-size: 14px; color: var(--muted); }
+
+@media (max-width: 640px) {
+  .hero .wrap { padding-top: 40px; padding-bottom: 40px; gap: 32px; }
+  .menu { gap: 14px; }
+  .actions .btn, .book .btn { flex: 1 1 100%; }
+}
+</style>
+</head>
+<body>
+
+<div class="demo">Demo website for portfolio use. The business name, phone numbers, price and address are sample data.</div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">
+      <img class="brand-logo" src="images/logo.svg" alt="Orange Homes logo" onerror="this.remove()">
+      <span class="brand-name">Orange Homes Guest House</span>
+    </a>
+    <nav class="menu" aria-label="Site">
+      <a href="#rooms">Rooms</a>
+      <a href="#location">Location</a>
+      <a class="btn btn-teal" href="tel:+910000000000">Call to book</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-text">
+        <span class="eyebrow">Madhapur · HITEC City · Hyderabad</span>
+        <h1 class="display">Daily stays in the heart of HITEC City</h1>
+        <p>18 rooms over two floors, booked by the day. Close to the HITEC City and Durgam Cheruvu metro stations.</p>
+        <div class="actions">
+          <a class="btn btn-teal" href="tel:+910000000000">Call +91 00000 00000</a>
+          <a class="btn btn-light" href="https://wa.me/910000000000">WhatsApp us</a>
+        </div>
+      </div>
+      <div class="photo">Photo of the building<img src="images/building.svg" alt="Front of Orange Homes Guest House" onerror="this.remove()"></div>
+    </div>
+  </section>
+
+  <div class="wrap facts">
+    <div class="fact"><strong>18 rooms</strong><span>Two floors, nine rooms each</span></div>
+    <div class="fact"><strong>₹1,500/day</strong><span>Fixed daily price</span></div>
+    <div class="fact"><strong>Near metro</strong><span>HITEC City · Durgam Cheruvu</span></div>
+    <div class="fact"><strong>Cash · UPI · Card</strong><span>Pay the way you like</span></div>
+  </div>
+
+  <section id="rooms">
+    <div class="wrap section">
+      <h2 class="display">Our rooms</h2>
+      <div class="gallery">
+        <div class="photo">Room photo<img src="images/room.svg" alt="Guest room" onerror="this.remove()"></div>
+        <div class="photo">Bathroom photo<img src="images/bathroom.svg" alt="Bathroom" onerror="this.remove()"></div>
+        <div class="photo">Reception photo<img src="images/reception.svg" alt="Reception" onerror="this.remove()"></div>
+      </div>
+      <div class="room">
+        <div>
+          <div class="room-name">Standard room</div>
+          <div class="room-info">Double bed · AC · Wi-Fi · TV · 24-hour hot water</div>
+        </div>
+        <div class="room-price">₹1,500 <small>per day</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sand">
+    <div class="wrap section">
+      <h2 class="display">How to stay with us</h2>
+      <ol class="steps">
+        <li><span class="num">1</span><strong>Call or WhatsApp</strong><span>Check a room is free for your dates.</span></li>
+        <li><span class="num">2</span><strong>Bring a photo ID</strong><span>Show your Aadhaar or other photo ID at the front desk.</span></li>
+        <li><span class="num">3</span><strong>Pay and check in</strong><span>Pay by cash, UPI or card and get your key.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="location">
+    <div class="wrap where">
+      <div class="where-text">
+        <h2 class="display">Where we are</h2>
+        <address>12 Sample Street, Demo Colony,<br>HITEC City,<br>Hyderabad 500000</address>
+        <p>Near the HITEC City and Durgam Cheruvu metro stations.</p>
+        <a class="btn btn-dark" href="https://www.google.com/maps/search/?api=1&amp;query=HITEC+City+Hyderabad" target="_blank" rel="noopener">Open in Google Maps</a>
+      </div>
+      <div class="photo">Map screenshot<img src="images/map.svg" alt="Map showing Orange Homes Guest House" onerror="this.remove()"></div>
+    </div>
+  </section>
+
+  <section id="contact" class="book">
+    <div class="wrap">
+      <div>
+        <h2 class="display">Book your room</h2>
+        <p>Call or WhatsApp the front desk to check a room and book.</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-white" href="tel:+910000000000">Call +91 00000 00000</a>
+        <a class="btn btn-outline" href="https://wa.me/910000000000">WhatsApp +91 00000 00000</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Orange Homes Guest House</span>
+    <span>Demo website · All details are sample data</span>
+  </div>
+</footer>
+
+</body>
+</html>
