@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="en" >
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Front desk | Orange Homes Guest House</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FAF7F2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='66' r='46' fill='%23D95D24'/%3E%3Cpath d='M60 22C66 8 84 6 92 10C84 22 72 26 60 22Z' fill='%232E6F40'/%3E%3Cpath d='M36 70L60 48L84 70V92H36Z' fill='%23FAF7F2'/%3E%3Crect x='53' y='74' width='14' height='18' fill='%231F1B18'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        sand: '#FAF7F2',
+        card: '#F2EDE4',
+        line: '#E5DDD3',
+        field: '#8F8377',
+        ink: '#1F1B18',
+        muted: '#5C534C',
+        terracotta: '#D95D24',
+        sage: '#2E6F40'
+      },
+      fontFamily: {
+        serif: ['Fraunces', 'Georgia', 'serif'],
+        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+      },
+      gridTemplateColumns: {
+        split: 'minmax(0, 2fr) minmax(0, 3fr)'
+      }
+    }
+  }
+};
+</script>
+<style type="text/tailwindcss">
+@layer base {
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-ink; }
+  .on-dark :focus-visible { @apply outline-sand; }
+}
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-7xl px-4 sm:px-6; }
+  .heading { @apply font-serif text-2xl font-semibold tracking-tight; }
+  .panel { @apply rounded-xl border border-line bg-card p-4 sm:p-5; }
+  .btn { @apply inline-flex min-h-[46px] items-center justify-center rounded-lg border border-field bg-sand px-4 text-[15px] font-semibold text-ink transition-colors hover:border-ink; }
+  .btn-main { @apply border-terracotta bg-terracotta hover:border-[#E56E37] hover:bg-[#E56E37]; }
+  .btn-good { @apply border-sage bg-sage text-sand hover:border-[#245833] hover:bg-[#245833]; }
+  .label { @apply mb-1.5 block text-sm font-semibold; }
+  .field { @apply h-12 w-full rounded-lg border border-field bg-sand px-3 text-base text-ink; }
+  .row { @apply flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line py-4; }
+  .money { @apply font-semibold tabular-nums; }
+  .due { @apply font-bold tabular-nums text-[#A33A0C]; }
+  .tab { @apply min-h-[48px] whitespace-nowrap border-b-2 border-transparent px-1 font-semibold text-muted hover:text-ink aria-[current=page]:border-terracotta aria-[current=page]:text-ink; }
+  .switch { @apply min-h-[44px] rounded-md px-4 text-[15px] font-semibold text-muted aria-pressed:bg-ink aria-pressed:text-sand; }
+  dialog::backdrop { background: rgb(31 27 24 / 0.55); }
+}
+</style>
+</head>
+<body class="bg-sand font-sans text-ink antialiased">
+
+<header class="border-b border-line">
+  <div class="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-3">
+    <div class="flex items-center gap-3">
+      <svg class="h-11 w-11 shrink-0" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="66" r="46" fill="#D95D24"/><path d="M60 22C66 8 84 6 92 10C84 22 72 26 60 22Z" fill="#2E6F40"/><path d="M36 70L60 48L84 70V92H36Z" fill="#FAF7F2"/><rect x="53" y="74" width="14" height="18" fill="#1F1B18"/></svg>
+      <div>
+        <h1 class="font-serif text-xl font-semibold leading-tight">Orange Homes Guest House</h1>
+        <p id="clock" class="text-sm text-muted"></p>
+      </div>
+    </div>
+    <div class="flex rounded-lg border border-field p-0.5" role="group" aria-label="Choose view">
+      <button class="switch" data-action="setView" data-value="Front desk">Front desk</button>
+      <button class="switch" data-action="setView" data-value="Owner">Owner</button>
+    </div>
+  </div>
+  <nav id="tabs" class="wrap flex gap-6 overflow-x-auto" aria-label="Sections"></nav>
+</header>
+
+<main id="page" class="wrap min-h-[70vh] py-6 sm:py-8"></main>
+
+<footer class="border-t border-line">
+  <div class="wrap flex flex-wrap items-center justify-between gap-4 py-5 text-sm text-muted">
+    <p class="max-w-prose">Demo with made-up guests. Changes are saved only in this browser, and the sample data starts fresh each day.</p>
+    <div class="flex flex-wrap gap-3">
+      <a class="btn" href="index.html">Guest website</a>
+      <button class="btn" data-action="resetDemo">Reset sample data</button>
+    </div>
+  </div>
+</footer>
+
+<p id="toast" class="fixed bottom-5 left-4 right-4 z-10 hidden rounded-lg bg-ink px-5 py-4 font-semibold text-sand sm:left-6 sm:right-auto" role="status"></p>
+
+<dialog id="dialog" class="m-auto max-h-[92vh] w-[min(34rem,calc(100vw-1.5rem))] overflow-y-auto rounded-xl border border-line bg-sand p-5 text-ink sm:p-6" aria-labelledby="dialogTitle">
+  <div class="mb-4 flex items-start justify-between gap-4">
+    <h2 id="dialogTitle" class="heading"></h2>
+    <button class="btn" data-action="closeDialog">Close</button>
+  </div>
+  <div id="dialogBody"></div>
+</dialog>
+
+<script>
+const PRICE = 1500;
+const ROOMS = ['101', '102', '103', '104', '105', '106', '107', '108', '109', '201', '202', '203', '204', '205', '206', '207', '208', '209'];
+const METHODS = ['Cash', 'UPI', 'Card'];
+const SOURCES = ['Call', 'WhatsApp', 'Walk-in'];
+const STORAGE_KEY = 'orange-homes-front-desk';
+const TIME_ZONE = 'Asia/Kolkata';
+
+const STATUS = {
+  staying: { label: 'Occupied', tile: 'bg-[#F0BFA6] border-terracotta' },
+  leaving: { label: 'Leaving today', tile: 'bg-terracotta border-ink' },
+  arriving: { label: 'Arriving today', tile: 'bg-sand border-sage border-dashed' },
+  empty: { label: 'Empty', tile: 'bg-[#CFE0D0] border-sage' },
+  cleaning: { label: 'Cleaning', tile: 'bg-[#F1DC9E] border-[#A07C16]' },
+  repair: { label: 'Repair', tile: 'bg-[#D8D2CA] border-field' }
+};
+
+const TABS = {
+  'Front desk': ['Rooms', 'Bookings', 'Payments', 'Handover'],
+  'Owner': ['Summary', 'Rooms', 'Bookings', 'Payments', 'Handover', 'Activity']
+};
+
+const page = document.getElementById('page');
+const dialog = document.getElementById('dialog');
+const dialogBody = document.getElementById('dialogBody');
+const toast = document.getElementById('toast');
+
+let view = 'Front desk';
+let tab = 'Rooms';
+let roomFilter = '';
+let bookingFilter = 'Upcoming';
+let bookingSearch = '';
+let paymentDate = today();
+let toastTimer;
+let data = loadData();
+
+function today() {
+  return new Date().toLocaleDateString('en-CA', { timeZone: TIME_ZONE });
+}
+
+function timeNow() {
+  return new Date().toLocaleTimeString('en-IN', { timeZone: TIME_ZONE, hour: 'numeric', minute: '2-digit' });
+}
+
+function addDays(dateText, days) {
+  const date = new Date(dateText + 'T00:00:00Z');
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+function nightsBetween(from, to) {
+  return Math.round((new Date(to) - new Date(from)) / 86400000);
+}
+
+function laterOf(a, b) {
+  return a > b ? a : b;
+}
+
+function showDate(dateText, options) {
+  return new Date(dateText + 'T00:00:00Z').toLocaleDateString('en-IN', Object.assign({ timeZone: 'UTC' }, options || { weekday: 'short', day: 'numeric', month: 'short' }));
+}
+
+function rupees(amount) {
+  return (amount < 0 ? '-₹' : '₹') + Math.abs(amount).toLocaleString('en-IN');
+}
+
+function count(number, word) {
+  return number + ' ' + word + (number === 1 ? '' : 's');
+}
+
+function safe(text) {
+  return String(text).replace(/[&<>"']/g, letter => '&#' + letter.charCodeAt(0) + ';');
+}
+
+function sum(list) {
+  return list.reduce((total, number) => total + number, 0);
+}
+
+function loadData() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && saved.savedOn === today()) return saved;
+  } catch (error) {
+    console.warn('Saved data could not be read', error);
+  }
+  return makeSampleData();
+}
+
+function saveData() {
+  data.savedOn = today();
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (error) {
+    console.warn('Data could not be saved', error);
+  }
+}
+
+function makeSampleData() {
+  const now = today();
+  const names = ['Aditya Kulkarni', 'Lakshmi Prasad', 'Imran Khan', 'Neha Gupta', 'Srinivas Goud', 'Kavya Sharma', 'Rohit Jain', 'Swathi Rao', 'Manoj Kumar', 'Fatima Begum', 'Harish Chandra', 'Deepa Pillai'];
+  const bookings = [];
+  const rooms = {};
+  let seed = 7;
+
+  function random(limit) {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return Math.floor(seed / 2147483648 * limit);
+  }
+
+  function add(room, name, checkIn, checkOut, status, paid, guests, source) {
+    const payDate = checkIn < now ? checkIn : now;
+    bookings.push({
+      id: bookings.length + 1,
+      room: room,
+      name: name,
+      phone: '+91 00000 ' + String(10000 + bookings.length),
+      guests: guests || 1 + random(2),
+      source: source || SOURCES[random(3)],
+      checkIn: checkIn,
+      checkOut: checkOut,
+      status: status,
+      idChecked: status !== 'booked',
+      extras: [],
+      payments: paid ? [{ amount: paid, method: METHODS[[0, 0, 1, 1, 2][random(5)]], date: payDate, time: payDate === now ? timeNow() : '12:' + (10 + random(50)) + ' pm' }] : []
+    });
+  }
+
+  const current = [
+    ['101', 'Ravi Teja', -2, 0, 3000], ['103', 'Sneha Reddy', -1, 2, 1500], ['104', 'Arjun Mehta', -3, 0, 3000],
+    ['106', 'Farhan Ali', 0, 3, 4500], ['108', 'Priya Nair', -1, 1, 3000], ['109', 'Karthik Rao', -4, 4, 9000],
+    ['201', 'Meena Iyer', -2, 1, 4500], ['203', 'Vikram Singh', -1, 5, 6000], ['205', 'Anjali Das', 0, 1, 1500],
+    ['206', 'Suresh Babu', -3, -1, 3000], ['208', 'Divya Menon', -2, 2, 6000]
+  ];
+  const upcoming = [
+    ['105', 'Rahul Verma', 0, 2, 1000], ['202', 'Pooja Shah', 0, 1, 0], ['101', 'Nikhil Joshi', 1, 3, 1500],
+    ['107', 'Ayesha Siddiqui', 2, 4, 0], ['108', 'Ganesh Patil', 3, 6, 1500], ['204', 'Ramya Krishnan', 5, 7, 0]
+  ];
+  const firstDay = addDays(addDays(now.slice(0, 8) + '01', -1).slice(0, 8) + '01', -1).slice(0, 8) + '01';
+
+  ROOMS.forEach(room => {
+    rooms[room] = { condition: 'ready', note: '' };
+    const guest = current.find(stay => stay[0] === room);
+    const lastDay = guest ? addDays(now, guest[2]) : addDays(now, -1);
+    let day = addDays(firstDay, random(3));
+    while (true) {
+      const checkOut = addDays(day, 1 + random(4));
+      if (checkOut > lastDay) break;
+      add(room, names[random(names.length)], day, checkOut, 'left', nightsBetween(day, checkOut) * PRICE);
+      day = addDays(checkOut, random(3));
+    }
+  });
+  current.forEach(stay => add(stay[0], stay[1], addDays(now, stay[2]), addDays(now, stay[3]), 'staying', stay[4]));
+  upcoming.forEach(stay => add(stay[0], stay[1], addDays(now, stay[2]), addDays(now, stay[3]), 'booked', stay[4], 2, 'WhatsApp'));
+
+  rooms['102'].condition = 'cleaning';
+  rooms['207'].condition = 'cleaning';
+  rooms['209'] = { condition: 'repair', note: 'AC not working' };
+
+  const yesterday = addDays(now, -1);
+  const log = bookings.filter(b => b.status === 'staying' && b.checkIn >= yesterday).map(b => ({
+    date: b.checkIn, time: b.payments[0].time, who: 'Front desk', text: 'Checked in ' + b.name + ' to room ' + b.room + '. Took ' + rupees(b.payments[0].amount) + ' by ' + b.payments[0].method + '.'
+  }));
+  log.push({ date: yesterday, time: '6:20 pm', who: 'Front desk', text: 'Marked room 209 for repair: AC not working.' });
+  log.sort((a, b) => a.date < b.date ? 1 : -1);
+
+  return {
+    savedOn: now,
+    rooms: rooms,
+    bookings: bookings,
+    log: log,
+    openingCash: 2000,
+    cashCount: null,
+    notes: [
+      { text: 'Room 209 AC not working. Electrician coming tomorrow morning.', by: 'Front desk', when: showDate(yesterday) + ', 6:20 pm', done: false },
+      { text: 'Room 206 guest wants to stay longer. Ask for the new check-out date.', by: 'Front desk', when: showDate(yesterday) + ', 9:05 pm', done: false }
+    ]
+  };
+}
+
+function findBooking(id) {
+  return data.bookings.find(booking => booking.id === Number(id));
+}
+
+function guestIn(room) {
+  return data.bookings.find(booking => booking.room === room && booking.status === 'staying');
+}
+
+function arrivals() {
+  return data.bookings.filter(booking => booking.status === 'booked' && booking.checkIn <= today());
+}
+
+function lastDayOf(booking) {
+  return booking.status === 'staying' ? laterOf(booking.checkOut, today()) : booking.checkOut;
+}
+
+function nightsOf(booking) {
+  return Math.max(1, nightsBetween(booking.checkIn, lastDayOf(booking)));
+}
+
+function extrasOf(booking) {
+  return sum(booking.extras.map(extra => extra.amount));
+}
+
+function paidBy(booking) {
+  return sum(booking.payments.map(payment => payment.amount));
+}
+
+function dueFrom(booking) {
+  if (booking.status === 'cancelled') return 0;
+  return Math.max(0, billOf(booking) - paidBy(booking));
+}
+
+function billOf(booking) {
+  return nightsOf(booking) * PRICE + extrasOf(booking);
+}
+
+function allPayments() {
+  return data.bookings.flatMap(booking => booking.payments.map(payment => Object.assign({ booking: booking }, payment)));
+}
+
+function statusOf(room) {
+  const guest = guestIn(room);
+  if (guest) return guest.checkOut <= today() ? 'leaving' : 'staying';
+  if (data.rooms[room].condition !== 'ready') return data.rooms[room].condition;
+  return arrivals().some(booking => booking.room === room) ? 'arriving' : 'empty';
+}
+
+function isFree(room, checkIn, checkOut, ignoreId) {
+  return !data.bookings.some(booking => {
+    if (booking.room !== room || booking.id === ignoreId) return false;
+    if (booking.status !== 'booked' && booking.status !== 'staying') return false;
+    const isLate = booking.checkOut < today() || (booking.status === 'booked' && booking.checkOut === today());
+    const lastDay = isLate ? addDays(today(), 1) : booking.checkOut;
+    return booking.checkIn < checkOut && lastDay > checkIn;
+  });
+}
+
+function roomsToBook(checkIn, checkOut, ignoreId) {
+  return ROOMS.filter(room => data.rooms[room].condition !== 'repair' && isFree(room, checkIn, checkOut, ignoreId));
+}
+
+function roomsReadyNow(checkOut, ignoreId) {
+  return ROOMS.filter(room => data.rooms[room].condition === 'ready' && !guestIn(room) && isFree(room, today(), checkOut, ignoreId));
+}
+
+function addLog(text) {
+  data.log.unshift({ date: today(), time: timeNow(), who: view, text: text });
+}
+
+function addPayment(booking, amount, method) {
+  if (amount) booking.payments.push({ amount: amount, method: method, date: today(), time: timeNow() });
+}
+
+function finish(message) {
+  addLog(message);
+  saveData();
+  dialog.close();
+  render();
+  showToast(message);
+}
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.add('hidden'), 4500);
+}
+
+function openDialog(title, html) {
+  document.getElementById('dialogTitle').textContent = title;
+  dialogBody.innerHTML = html;
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+}
+
+function showFormError(message) {
+  const box = dialogBody.querySelector('[data-error]');
+  box.textContent = message;
+  box.classList.remove('hidden');
+  box.scrollIntoView({ block: 'nearest' });
+}
+
+function button(text, action, value, style) {
+  return `<button type="button" class="btn ${style || ''}" data-action="${action}" data-value="${safe(value)}">${text}</button>`;
+}
+
+function input(label, name, attributes) {
+  return `<label class="block"><span class="label">${label}</span><input class="field" name="${name}" ${attributes || ''}></label>`;
+}
+
+function options(list, chosen) {
+  return list.map(item => `<option ${item === chosen ? 'selected' : ''}>${item}</option>`).join('');
+}
+
+function select(label, name, list, chosen) {
+  return `<label class="block"><span class="label">${label}</span><select class="field" name="${name}">${options(list, chosen)}</select></label>`;
+}
+
+function idCheckbox() {
+  return `<label class="flex min-h-[48px] cursor-pointer items-center gap-3 font-medium"><input class="h-5 w-5 shrink-0 accent-ink" type="checkbox" name="idChecked"> I have seen the guest's Aadhaar or other photo ID</label>`;
+}
+
+function form(name, value, fields, submitText) {
+  return `<form data-form="${name}" data-value="${safe(value)}" class="grid gap-4" novalidate>${fields}
+    <p data-error class="hidden rounded-lg border border-[#A33A0C] px-4 py-3 font-semibold text-[#A33A0C]" role="alert"></p>
+    <button class="btn btn-main" type="submit">${submitText}</button></form>`;
+}
+
+function dueText(booking) {
+  const due = dueFrom(booking);
+  if (due > 0) return `<span class="due">${rupees(due)} due</span>`;
+  return booking.status === 'cancelled' ? '' : '<span class="font-semibold text-sage">Paid</span>';
+}
+
+function checkOutText(booking) {
+  const nights = nightsBetween(today(), booking.checkOut);
+  if (nights < 0) return 'Was due out ' + showDate(booking.checkOut);
+  if (nights === 0) return 'Out today, 11:00 AM';
+  return 'Out ' + showDate(booking.checkOut);
+}
+
+function showClock() {
+  document.getElementById('clock').textContent = showDate(today(), { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + timeNow() + ' in Hyderabad';
+}
+
+function render() {
+  showClock();
+  document.querySelectorAll('[data-action="setView"]').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.value === view)));
+  document.getElementById('tabs').innerHTML = TABS[view].map(name =>
+    `<button class="tab" data-action="setTab" data-value="${name}" ${name === tab ? 'aria-current="page"' : ''}>${name}</button>`).join('');
+  const pages = { Summary: summaryPage, Rooms: roomsPage, Bookings: bookingsPage, Payments: paymentsPage, Handover: handoverPage, Activity: activityPage };
+  page.innerHTML = pages[tab]();
+}
+
+function roomsPage() {
+  const statuses = ROOMS.map(statusOf);
+  const taken = ROOMS.filter(guestIn).length;
+  const filters = Object.keys(STATUS).map(key => `
+    <button class="flex min-h-[44px] items-center gap-2 rounded-lg border px-3 text-[15px] font-semibold ${roomFilter === key ? 'border-ink bg-card' : 'border-line'}" data-action="filterRooms" data-value="${key}" aria-pressed="${roomFilter === key}">
+      <span class="h-4 w-4 rounded border-2 ${STATUS[key].tile}"></span>${STATUS[key].label} ${statuses.filter(status => status === key).length}
+    </button>`).join('');
+
+  return `
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 class="font-serif text-3xl font-semibold tracking-tight sm:text-4xl">${taken} of ${ROOMS.length} rooms occupied</h2>
+        <p class="mt-1 text-muted">Tap a room to see the guest, check in, take payment or check out.</p>
+      </div>
+      ${button('New booking', 'newBooking', '', 'btn-main')}
+    </div>
+    <div class="mt-5 flex flex-wrap gap-2" role="group" aria-label="Show rooms by status">${filters}</div>
+    <div class="mt-6 grid gap-6 lg:grid-cols-2 lg:gap-8">
+      ${floorBoard('First floor', ROOMS.slice(0, 9))}
+      ${floorBoard('Second floor', ROOMS.slice(9))}
+    </div>
+    <div class="mt-9 grid gap-6 lg:grid-cols-2 lg:gap-8">
+      ${checkOutList()}
+      ${arrivalList()}
+    </div>`;
+}
+
+function floorBoard(title, rooms) {
+  return `<section><h3 class="mb-3 text-lg font-bold">${title}</h3><div class="grid grid-cols-3 gap-2 sm:gap-3">${rooms.map(roomTile).join('')}</div></section>`;
+}
+
+function roomTile(room) {
+  const status = statusOf(room);
+  const guest = guestIn(room);
+  const arriving = arrivals().find(booking => booking.room === room);
+  const dimmed = roomFilter && roomFilter !== status ? 'opacity-25' : '';
+  let details = '';
+  if (guest) {
+    details = `<span class="block truncate text-sm">${safe(guest.name)}</span><span class="block text-sm font-bold leading-snug">${checkOutText(guest).replace(', 11:00 AM', '').replace('Was due out', 'Due')}</span>`;
+  } else if (status === 'arriving') {
+    details = `<span class="block truncate text-sm">${safe(arriving.name)}</span>`;
+  } else if (status === 'repair') {
+    details = `<span class="block truncate text-sm">${safe(data.rooms[room].note)}</span>`;
+  }
+  return `<button class="flex min-h-[124px] min-w-0 flex-col items-start rounded-lg border-2 p-2.5 text-left hover:border-ink sm:p-3 ${STATUS[status].tile} ${dimmed}" data-action="openRoom" data-value="${room}">
+    <span class="font-serif text-2xl font-semibold leading-none">${room}</span>
+    <span class="mt-1.5 text-[13px] font-semibold leading-tight">${guest && guest.checkOut < today() ? 'Late check-out' : STATUS[status].label}</span>
+    <span class="mt-auto w-full pt-2">${details}</span>
+  </button>`;
+}
+
+function checkOutList() {
+  const guests = data.bookings.filter(booking => booking.status === 'staying').sort((a, b) => a.checkOut < b.checkOut ? -1 : 1);
+  const rows = guests.map(booking => {
+    const isToday = booking.checkOut <= today();
+    return `<div class="row">
+      <div><p class="font-bold ${isToday ? '' : 'font-semibold'}">${checkOutText(booking)}</p><p class="text-muted">Room ${booking.room}, ${safe(booking.name)}</p></div>
+      <div class="flex items-center gap-4">${dueText(booking)}${isToday ? button('Check out', 'checkOut', booking.id, 'btn-main') : button('Open', 'openRoom', booking.room)}</div>
+    </div>`;
+  }).join('');
+  return `<section class="panel"><h3 class="heading mb-3">Check-outs, soonest first</h3>${rows || '<p class="text-muted">No guests are staying right now.</p>'}</section>`;
+}
+
+function arrivalList() {
+  const rows = arrivals().map(booking => `<div class="row">
+      <div><p class="font-bold">${safe(booking.name)}</p><p class="text-muted">Room ${booking.room}, ${count(nightsOf(booking), 'night')}, ${count(booking.guests, 'adult')}${booking.checkIn < today() ? ', was due ' + showDate(booking.checkIn) : ''}</p></div>
+      <div class="flex items-center gap-4">${dueText(booking)}${button('Check in', 'checkIn', booking.id, 'btn-good')}</div>
+    </div>`).join('');
+  return `<section class="panel self-start"><h3 class="heading mb-3">Arriving today</h3>${rows || '<p class="text-muted">Nobody else is due today.</p>'}</section>`;
+}
+
+function bookingsPage() {
+  const filters = ['Upcoming', 'Staying', 'Past', 'Cancelled'].map(name =>
+    `<button class="btn ${name === bookingFilter ? 'border-ink bg-card' : ''}" data-action="filterBookings" data-value="${name}" aria-pressed="${name === bookingFilter}">${name}</button>`).join('');
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-4"><h2 class="heading">Bookings</h2>${button('New booking', 'newBooking', '', 'btn-main')}</div>
+    <div class="mt-5 flex flex-wrap gap-2">${filters}
+      <input class="field sm:ml-auto sm:max-w-xs" type="search" data-search placeholder="Search name, phone or room" aria-label="Search name, phone or room" value="${safe(bookingSearch)}">
+    </div>
+    <div id="bookingList" class="mt-5">${bookingRows()}</div>`;
+}
+
+function bookingRows() {
+  const status = { Upcoming: 'booked', Staying: 'staying', Past: 'left', Cancelled: 'cancelled' }[bookingFilter];
+  const words = bookingSearch.trim().toLowerCase();
+  const list = data.bookings.filter(booking => booking.status === status && (booking.name + ' ' + booking.phone + ' ' + booking.room).toLowerCase().includes(words));
+  list.sort((a, b) => a.checkIn < b.checkIn ? -1 : 1);
+  if (status === 'left' || status === 'cancelled') list.reverse();
+  const rows = list.slice(0, 40).map(booking => `<div class="row">
+      <div class="min-w-0 sm:w-64"><p class="font-bold">${safe(booking.name)}</p><p class="text-sm text-muted">${safe(booking.phone)}</p></div>
+      <div class="sm:w-60"><p class="font-semibold">${showDate(booking.checkIn)} to ${showDate(booking.checkOut)}</p><p class="text-sm text-muted">${count(nightsOf(booking), 'night')}, ${count(booking.guests, 'adult')}, ${booking.source}</p></div>
+      <p class="font-semibold sm:w-24">Room ${booking.room}</p>
+      <p class="sm:w-32">${dueText(booking)}</p>
+      ${button('Open', 'openBooking', booking.id)}
+    </div>`).join('');
+  const more = list.length > 40 ? `<p class="border-t border-line pt-4 text-muted">Showing the latest 40 of ${list.length}. Search to find older ones.</p>` : '';
+  return rows + more || '<p class="border-t border-line py-6 text-muted">No bookings here.</p>';
+}
+
+function paymentsPage() {
+  const payments = allPayments().filter(payment => payment.date === paymentDate).reverse();
+  const owing = data.bookings.filter(booking => (booking.status === 'staying' || booking.status === 'left') && dueFrom(booking) > 0);
+  const totals = METHODS.map(method => `<div class="flex justify-between border-t border-line py-3"><dt class="text-muted">${method}</dt><dd class="money">${rupees(sum(payments.filter(payment => payment.method === method).map(payment => payment.amount)))}</dd></div>`).join('');
+  const rows = payments.map(payment => `<div class="row"><div><p class="font-semibold">${safe(payment.booking.name)}</p><p class="text-sm text-muted">Room ${payment.booking.room}, ${payment.time}${payment.amount < 0 ? ', refund' : ''}</p></div><p><span class="mr-4 text-muted">${payment.method}</span><span class="money">${rupees(payment.amount)}</span></p></div>`).join('');
+  const owingRows = owing.map(booking => `<div class="row"><div><p class="font-semibold">${safe(booking.name)}</p><p class="text-sm text-muted">Room ${booking.room}, ${booking.status === 'left' ? 'left ' + showDate(booking.checkOut) : 'staying now'}</p></div><div class="flex items-center gap-4">${dueText(booking)}${button('Take payment', 'takePayment', booking.id)}</div></div>`).join('');
+  return `
+    <div class="flex flex-wrap items-end justify-between gap-4"><h2 class="heading">Payments</h2>
+      <label><span class="label">Day</span><input class="field" type="date" data-payment-date value="${paymentDate}" max="${today()}"></label></div>
+    <div class="mt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-8">
+      <section class="panel"><h3 class="font-semibold text-muted">Received on ${showDate(paymentDate)}</h3>
+        <p class="mb-4 mt-1 font-serif text-4xl font-semibold">${rupees(sum(payments.map(payment => payment.amount)))}</p><dl>${totals}</dl></section>
+      <section class="panel"><h3 class="heading mb-3">Still to pay: ${rupees(sum(owing.map(dueFrom)))}</h3>${owingRows || '<p class="text-muted">Everyone has paid.</p>'}</section>
+    </div>
+    <section class="mt-8"><h3 class="heading mb-3">Payments that day</h3>${rows || '<p class="border-t border-line py-6 text-muted">No payments on this day.</p>'}</section>`;
+}
+
+function cashToday() {
+  return sum(allPayments().filter(payment => payment.date === today() && payment.method === 'Cash').map(payment => payment.amount));
+}
+
+function handoverPage() {
+  const expected = data.openingCash + cashToday();
+  const counted = data.cashCount;
+  const notes = data.notes.map((note, index) => `<div class="row"><div class="max-w-prose"><p class="${note.done ? 'text-muted line-through' : 'font-semibold'}">${safe(note.text)}</p><p class="text-sm text-muted">${note.by}, ${note.when}</p></div>${note.done ? '' : button('Done', 'finishNote', index)}</div>`).join('');
+  const lastCount = counted ? `<p class="mt-4 border-t border-line pt-4"><span class="font-semibold">Last count: ${rupees(counted.amount)}</span> at ${counted.time}. ${counted.difference === 0 ? 'It matched.' : `<span class="due">${rupees(Math.abs(counted.difference))} ${counted.difference < 0 ? 'short' : 'extra'}</span>`}</p>` : '';
+  return `
+    <h2 class="heading">Shift handover</h2>
+    <div class="mt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-8">
+      <section class="panel"><h3 class="font-semibold text-muted">Cash that should be in the drawer</h3>
+        <p class="mt-1 font-serif text-4xl font-semibold">${rupees(expected)}</p>
+        <p class="mt-1 text-muted">${rupees(data.openingCash)} at the start of the day, plus ${rupees(cashToday())} cash today</p>
+        <form data-form="countCash" class="mt-5 grid gap-3" novalidate>${input('Cash you counted', 'amount', 'type="number" inputmode="numeric" min="0"')}<button class="btn btn-main" type="submit">Save count</button></form>${lastCount}</section>
+      <section class="panel"><h3 class="heading">Notes for the next person</h3>
+        <form data-form="addNote" class="my-4 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end" novalidate>${input('New note', 'text', 'maxlength="200"')}<button class="btn btn-main" type="submit">Add note</button></form>${notes}</section>
+    </div>`;
+}
+
+function summaryPage() {
+  const payments = allPayments();
+  const incomeOn = date => sum(payments.filter(payment => payment.date === date).map(payment => payment.amount));
+  const days = Array.from({ length: 14 }, (item, index) => addDays(today(), index - 13));
+  const income = days.map(incomeOn);
+  const highest = Math.max(...income, 1);
+  const month = today().slice(0, 7);
+  const monthIncome = sum(payments.filter(payment => payment.date.startsWith(month)).map(payment => payment.amount));
+  const owed = sum(data.bookings.filter(booking => booking.status === 'staying' || booking.status === 'left').map(dueFrom).filter(due => due > 0));
+  const taken = ROOMS.filter(guestIn).length;
+  const figures = [
+    ['Received today', rupees(incomeOn(today()))],
+    ['Received this month', rupees(monthIncome)],
+    ['Rooms occupied now', taken + ' of ' + ROOMS.length],
+    ['Still to be paid', rupees(owed)]
+  ].map(figure => `<div class="panel"><p class="text-sm font-semibold text-muted">${figure[0]}</p><p class="mt-1 font-serif text-2xl font-semibold sm:text-3xl">${figure[1]}</p></div>`).join('');
+  const bars = days.map((day, index) => `<div class="group relative flex h-full flex-1 items-end px-px outline-none focus-visible:outline-2" tabindex="0" role="img" aria-label="${showDate(day)}: ${rupees(income[index])}">
+      <div class="mx-auto w-full max-w-[26px] rounded-t bg-terracotta group-hover:bg-ink group-focus:bg-ink" style="height:${Math.max(0, income[index]) / highest * 100}%"></div>
+      <span class="pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap rounded bg-ink px-2.5 py-1.5 text-sm font-semibold text-sand group-hover:block group-focus:block ${index > 6 ? 'right-0' : 'left-0'}">${showDate(day)}: ${rupees(income[index])}</span>
+    </div>`).join('');
+  const labels = days.map((day, index) => `<span class="flex-1 text-center text-xs text-muted ${index % 2 ? '' : 'invisible sm:visible'}">${Number(day.slice(8))}</span>`).join('');
+  return `
+    <h2 class="heading">How the guest house is doing</h2>
+    <div class="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">${figures}</div>
+    <div class="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-8">
+      <section class="panel"><h3 class="text-lg font-bold">Money received, last 14 days</h3>
+        <p class="text-sm text-muted">Highest day ${rupees(highest)}. Tap or point at a bar for the amount.</p>
+        <div class="mt-12 flex h-48 border-b border-field">${bars}</div><div class="mt-2 flex">${labels}</div></section>
+      <section class="panel"><h3 class="mb-3 text-lg font-bold">Month by month</h3>
+        <table class="w-full text-left"><thead class="text-sm text-muted"><tr><th class="py-2 font-semibold">Month</th><th class="py-2 text-right font-semibold">Received</th><th class="py-2 text-right font-semibold">Rooms filled</th></tr></thead><tbody>${monthRows(payments)}</tbody></table></section>
+    </div>
+    <section class="mt-8"><div class="mb-3 flex items-center justify-between gap-4"><h3 class="heading">Latest activity</h3>${button('See all', 'setTab', 'Activity')}</div>${logRows(data.log.slice(0, 5))}</section>`;
+}
+
+function monthRows(payments) {
+  const months = [...new Set(payments.map(payment => payment.date.slice(0, 7)))].sort().reverse().slice(0, 3);
+  return months.map(month => {
+    const start = month + '-01';
+    const nextMonth = addDays(start, 32).slice(0, 8) + '01';
+    const end = nextMonth < today() ? nextMonth : today();
+    const roomNights = nightsBetween(start, end) * ROOMS.length;
+    const filled = sum(data.bookings.filter(booking => booking.status === 'staying' || booking.status === 'left').map(booking => {
+      const from = laterOf(booking.checkIn, start);
+      const to = lastDayOf(booking) < end ? lastDayOf(booking) : end;
+      return Math.max(0, nightsBetween(from, to));
+    }));
+    const income = sum(payments.filter(payment => payment.date.startsWith(month)).map(payment => payment.amount));
+    return `<tr class="border-t border-line"><td class="py-3 font-semibold">${showDate(start, { month: 'long' })}</td><td class="money py-3 text-right">${rupees(income)}</td><td class="money py-3 text-right">${roomNights ? Math.round(filled / roomNights * 100) + '%' : 'New month'}</td></tr>`;
+  }).join('');
+}
+
+function logRows(list) {
+  return list.map(entry => `<div class="row"><p class="max-w-prose font-medium">${safe(entry.text)}</p><p class="text-sm text-muted">${entry.who}, ${showDate(entry.date)}, ${entry.time}</p></div>`).join('') || '<p class="text-muted">Nothing yet.</p>';
+}
+
+function activityPage() {
+  return `<h2 class="heading">Activity</h2><p class="mb-4 mt-1 max-w-prose text-muted">Every check-in, payment, change and cancellation, newest first. Entries here cannot be edited or removed.</p>${logRows(data.log)}`;
+}
+
+function bookingDetails(booking) {
+  const lines = [
+    ['Phone', safe(booking.phone)],
+    ['Guests', count(booking.guests, 'adult')],
+    ['Booked by', booking.source],
+    ['Photo ID', booking.idChecked ? 'Checked' : 'Not checked yet'],
+    ['Check-in', showDate(booking.checkIn) + ', 12:00 PM'],
+    ['Check-out', showDate(booking.checkOut) + ', 11:00 AM']
+  ].map(line => `<div class="flex justify-between gap-4 border-t border-line py-2.5"><dt class="text-muted">${line[0]}</dt><dd class="text-right font-semibold">${line[1]}</dd></div>`).join('');
+  return `<dl>${lines}</dl>${booking.status === 'cancelled' ? '' : billDetails(booking)}`;
+}
+
+function billDetails(booking) {
+  const lines = [[count(nightsOf(booking), 'night') + ' × ' + rupees(PRICE), nightsOf(booking) * PRICE]]
+    .concat(booking.extras.map(extra => [safe(extra.name), extra.amount]))
+    .concat([['Paid so far', -paidBy(booking)]]);
+  return `<dl class="my-4 rounded-lg border border-line bg-card px-4 py-2">${lines.map(line => `<div class="flex justify-between gap-4 py-1.5"><dt>${line[0]}</dt><dd class="money">${rupees(line[1])}</dd></div>`).join('')}
+    <div class="mt-1 flex justify-between gap-4 border-t border-field py-2.5 text-lg"><dt class="font-bold">Balance</dt><dd>${dueText(booking)}</dd></div></dl>`;
+}
+
+function openBooking(id) {
+  const booking = findBooking(id);
+  let buttons = '';
+  if (booking.status === 'staying') {
+    buttons = button('Check out', 'checkOut', id, 'btn-main') + (dueFrom(booking) > 0 ? button('Take payment', 'takePayment', id, 'btn-good') : '') + button('Change check-out date', 'changeDate', id) + button('Add a charge', 'addCharge', id);
+  } else if (booking.status === 'booked') {
+    buttons = (booking.checkIn <= today() ? button('Check in', 'checkIn', id, 'btn-good') : '') + button('Cancel booking', 'cancelBooking', id);
+  } else if (dueFrom(booking) > 0) {
+    buttons = button('Take payment', 'takePayment', id, 'btn-good');
+  }
+  openDialog(booking.name + ', room ' + booking.room, bookingDetails(booking) + `<div class="mt-5 flex flex-wrap gap-2">${buttons}</div>`);
+}
+
+function openRoom(room) {
+  const guest = guestIn(room);
+  const status = statusOf(room);
+  if (guest) return openBooking(guest.id);
+  if (status === 'arriving') return openBooking(arrivals().find(booking => booking.room === room).id);
+  const next = data.bookings.filter(booking => booking.room === room && booking.status === 'booked').sort((a, b) => a.checkIn < b.checkIn ? -1 : 1)[0];
+  const nextText = next ? `<p class="mb-5 text-muted">Next guest: ${safe(next.name)} on ${showDate(next.checkIn)}.</p>` : '<p class="mb-5 text-muted">No upcoming bookings for this room.</p>';
+  let body;
+  if (status === 'empty') {
+    body = button('Check in a walk-in guest', 'walkIn', room, 'btn-good') + button('Needs cleaning', 'markCleaning', room) + button('Needs repair', 'askRepair', room);
+  } else if (status === 'cleaning') {
+    body = button('Room is clean', 'markReady', room, 'btn-good') + button('Needs repair', 'askRepair', room);
+  } else {
+    body = `<p class="mb-2 w-full font-semibold">${safe(data.rooms[room].note)}</p>` + button('Repair is done', 'markReady', room, 'btn-good');
+  }
+  openDialog('Room ' + room + ': ' + STATUS[status].label.toLowerCase(), nextText + `<div class="flex flex-wrap gap-2">${body}</div>`);
+}
+
+function guestFields() {
+  return input('Guest name', 'name', 'autocomplete="off" maxlength="60"') + input('Phone', 'phone', 'type="tel" autocomplete="off" maxlength="20"');
+}
+
+function paymentFields(label, amount) {
+  return `<div class="grid grid-cols-2 gap-3">${input(label, 'amount', `type="number" inputmode="numeric" min="0" value="${amount}"`)}${select('Paid by', 'method', METHODS)}</div>`;
+}
+
+function newBooking() {
+  const checkIn = today();
+  const checkOut = addDays(checkIn, 1);
+  const free = roomsToBook(checkIn, checkOut);
+  openDialog('New booking', form('saveBooking', '', guestFields()
+    + `<div class="grid grid-cols-2 gap-3">${select('Guests', 'guests', ['1', '2'])}${select('Booked by', 'source', SOURCES)}</div>
+      <div class="grid gap-3 sm:grid-cols-2">${input('Check-in', 'checkIn', `type="date" min="${checkIn}" value="${checkIn}"`)}${input('Check-out', 'checkOut', `type="date" min="${checkOut}" value="${checkOut}"`)}</div>`
+    + select('Room (only free rooms are listed)', 'room', free)
+    + paymentFields('Advance paid (₹)', 0), 'Save booking'));
+}
+
+function updateFreeRooms(bookingForm) {
+  const fields = bookingForm.elements;
+  if (fields.checkIn.value && fields.checkOut.value <= fields.checkIn.value) fields.checkOut.value = addDays(fields.checkIn.value, 1);
+  if (fields.checkIn.value) fields.checkOut.min = addDays(fields.checkIn.value, 1);
+  const free = fields.checkIn.value && fields.checkOut.value ? roomsToBook(fields.checkIn.value, fields.checkOut.value) : [];
+  fields.room.innerHTML = options(free, fields.room.value);
+}
+
+function readGuest(values) {
+  const name = values.name.trim();
+  const phone = values.phone.trim();
+  if (!name) return { error: 'Enter the guest name.' };
+  if (phone.replace(/\D/g, '').length < 10) return { error: 'Enter a phone number with at least 10 digits.' };
+  return { name: name, phone: phone };
+}
+
+function readAmount(text, highest) {
+  const amount = Number(text || 0);
+  if (!Number.isInteger(amount) || amount < 0) return { error: 'Enter a whole amount in rupees.' };
+  if (amount > highest) return { error: 'That is more than the ' + rupees(highest) + ' due.' };
+  return { amount: amount };
+}
+
+const actions = {
+  closeDialog: () => dialog.close(),
+  setView(value) {
+    view = value;
+    tab = TABS[view][0];
+    render();
+  },
+  setTab(value) {
+    tab = value;
+    render();
+    window.scrollTo(0, 0);
+  },
+  filterRooms(value) {
+    roomFilter = roomFilter === value ? '' : value;
+    render();
+  },
+  filterBookings(value) {
+    bookingFilter = value;
+    render();
+  },
+  resetDemo() {
+    data = makeSampleData();
+    saveData();
+    render();
+    showToast('Sample data is back to the start.');
+  },
+  openRoom: openRoom,
+  openBooking: openBooking,
+  newBooking: newBooking,
+  walkIn(room) {
+    const tomorrow = addDays(today(), 1);
+    openDialog('Walk-in guest, room ' + room, form('saveWalkIn', room, guestFields()
+      + `<div class="grid grid-cols-2 gap-3">${select('Guests', 'guests', ['1', '2'])}${input('Check-out', 'checkOut', `type="date" min="${tomorrow}" value="${tomorrow}"`)}</div>`
+      + paymentFields('Amount paid (₹)', PRICE) + idCheckbox(), 'Check in'));
+  },
+  checkIn(id) {
+    const booking = findBooking(id);
+    const checkOut = laterOf(booking.checkOut, addDays(today(), 1));
+    const ready = roomsReadyNow(checkOut, booking.id);
+    if (!ready.length) return openDialog('No room is ready', '<p>Finish cleaning a room first, then check the guest in.</p>');
+    const swap = ready.includes(booking.room) ? '' : `<p class="font-semibold text-[#A33A0C]">Room ${booking.room} is not ready. Pick another room or come back when it is.</p>`;
+    openDialog('Check in ' + booking.name, billDetails(booking) + form('saveCheckIn', id, swap + select('Room', 'room', ready, booking.room)
+      + paymentFields('Paid now (₹)', Math.max(0, dueFrom(booking))) + idCheckbox(), 'Check in'));
+  },
+  checkOut(id) {
+    const booking = findBooking(id);
+    const leaving = Object.assign({}, booking, { status: 'left', checkOut: today() });
+    const due = dueFrom(leaving);
+    const unused = Math.max(0, paidBy(leaving) - billOf(leaving));
+    const early = booking.checkOut > today() ? `<p class="mb-3 font-semibold">Leaving early.${unused ? ' The ' + rupees(unused) + ' paid for unused nights is not refunded.' : ''}</p>` : '';
+    const fields = due > 0 ? paymentFields('Paid now (₹)', due) : '';
+    openDialog('Check out ' + booking.name + ', room ' + booking.room, early + billDetails(leaving) + form('saveCheckOut', id, fields, 'Check out and send room for cleaning'));
+  },
+  takePayment(id) {
+    const booking = findBooking(id);
+    openDialog('Payment from ' + booking.name, billDetails(booking) + form('savePayment', id, paymentFields('Paid now (₹)', dueFrom(booking)), 'Save payment'));
+  },
+  addCharge(id) {
+    openDialog('Add a charge', form('saveCharge', id, input('What is it for?', 'name', 'placeholder="Laundry" maxlength="40"') + input('Amount (₹)', 'amount', 'type="number" inputmode="numeric" min="1"'), 'Add charge'));
+  },
+  changeDate(id) {
+    const booking = findBooking(id);
+    openDialog('Change check-out date', form('saveDate', id, input('New check-out date', 'checkOut', `type="date" min="${addDays(today(), 1)}" value="${laterOf(booking.checkOut, addDays(today(), 1))}"`), 'Save new date'));
+  },
+  cancelBooking(id) {
+    const booking = findBooking(id);
+    const paid = paidBy(booking);
+    const refund = paid ? `<label class="flex min-h-[48px] items-center gap-3 font-medium"><input class="h-5 w-5 accent-ink" type="checkbox" name="refund" checked> Give back the ${rupees(paid)} advance</label>${select('Refund by', 'method', METHODS)}` : '';
+    openDialog('Cancel booking for ' + booking.name + '?', form('saveCancel', id, `<p>Room ${booking.room} will be free again from ${showDate(booking.checkIn)} to ${showDate(booking.checkOut)}.</p>` + refund, 'Cancel this booking'));
+  },
+  markCleaning(room) {
+    data.rooms[room].condition = 'cleaning';
+    finish('Marked room ' + room + ' for cleaning.');
+  },
+  askRepair(room) {
+    openDialog('Room ' + room + ' needs repair', form('saveRepair', room, input('What is wrong?', 'note', 'maxlength="60"'), 'Mark for repair'));
+  },
+  markReady(room) {
+    data.rooms[room] = { condition: 'ready', note: '' };
+    finish('Room ' + room + ' is ready.');
+  },
+  finishNote(index) {
+    data.notes[index].done = true;
+    finish('Finished note: ' + data.notes[index].text);
+  }
+};
+
+const forms = {
+  saveBooking(values) {
+    const guest = readGuest(values);
+    if (guest.error) return showFormError(guest.error);
+    if (!values.checkIn || values.checkIn < today() || values.checkOut <= values.checkIn) return showFormError('Check the dates. Check-out must be after check-in.');
+    if (!values.room || !roomsToBook(values.checkIn, values.checkOut).includes(values.room)) return showFormError('No room is free for these dates. Try other dates.');
+    const paid = readAmount(values.amount, nightsBetween(values.checkIn, values.checkOut) * PRICE);
+    if (paid.error) return showFormError(paid.error);
+    const booking = createBooking(guest, values, values.room, values.checkIn, 'booked', values.source);
+    addPayment(booking, paid.amount, values.method);
+    finish('Booked room ' + booking.room + ' for ' + booking.name + ', ' + showDate(booking.checkIn) + ' to ' + showDate(booking.checkOut) + '.' + (paid.amount ? ' Took ' + rupees(paid.amount) + ' by ' + values.method + '.' : ''));
+  },
+  saveWalkIn(values, room) {
+    const guest = readGuest(values);
+    if (guest.error) return showFormError(guest.error);
+    if (!values.checkOut || values.checkOut <= today()) return showFormError('Choose a check-out date after today.');
+    if (!roomsReadyNow(values.checkOut).includes(room)) return showFormError('Room ' + room + ' is already booked for some of these dates. Choose an earlier check-out.');
+    const paid = readAmount(values.amount, nightsBetween(today(), values.checkOut) * PRICE);
+    if (paid.error) return showFormError(paid.error);
+    if (!values.idChecked) return showFormError('Check the guest\'s photo ID first.');
+    const booking = createBooking(guest, values, room, today(), 'staying', 'Walk-in');
+    booking.idChecked = true;
+    addPayment(booking, paid.amount, values.method);
+    finish('Checked in ' + booking.name + ' to room ' + room + '. Took ' + rupees(paid.amount) + ' by ' + values.method + '.');
+  },
+  saveCheckIn(values, id) {
+    const booking = findBooking(id);
+    const checkOut = laterOf(booking.checkOut, addDays(today(), 1));
+    const bill = nightsBetween(today(), checkOut) * PRICE - paidBy(booking);
+    const paid = readAmount(values.amount, Math.max(0, bill));
+    if (paid.error) return showFormError(paid.error);
+    if (!values.idChecked) return showFormError('Check the guest\'s photo ID first.');
+    Object.assign(booking, { status: 'staying', room: values.room, checkIn: today(), checkOut: checkOut, idChecked: true });
+    addPayment(booking, paid.amount, values.method);
+    finish('Checked in ' + booking.name + ' to room ' + booking.room + '. Took ' + rupees(paid.amount) + ' by ' + values.method + '.');
+  },
+  saveCheckOut(values, id) {
+    const booking = findBooking(id);
+    const due = dueFrom(Object.assign({}, booking, { status: 'left', checkOut: today() }));
+    const paid = readAmount(values.amount, due);
+    if (paid.error) return showFormError(paid.error);
+    Object.assign(booking, { status: 'left', checkOut: today() });
+    addPayment(booking, paid.amount, values.method);
+    data.rooms[booking.room].condition = 'cleaning';
+    const unused = Math.max(0, paidBy(booking) - billOf(booking));
+    let money = unused ? ' Left early, ' + rupees(unused) + ' not refunded.' : '';
+    if (due > 0) money = ' Took ' + rupees(paid.amount) + ' by ' + values.method + '.';
+    if (dueFrom(booking) > 0) money += ' Still owes ' + rupees(dueFrom(booking)) + '.';
+    finish('Checked out ' + booking.name + ' from room ' + booking.room + '.' + money);
+  },
+  savePayment(values, id) {
+    const booking = findBooking(id);
+    const paid = readAmount(values.amount, dueFrom(booking));
+    if (paid.error || !paid.amount) return showFormError(paid.error || 'Enter the amount paid.');
+    addPayment(booking, paid.amount, values.method);
+    finish('Took ' + rupees(paid.amount) + ' by ' + values.method + ' from ' + booking.name + ', room ' + booking.room + '.');
+  },
+  saveCharge(values, id) {
+    const booking = findBooking(id);
+    const charge = readAmount(values.amount, Infinity);
+    if (!values.name.trim()) return showFormError('Say what the charge is for.');
+    if (charge.error || !charge.amount) return showFormError(charge.error || 'Enter the amount.');
+    booking.extras.push({ name: values.name.trim(), amount: charge.amount });
+    finish('Added ' + rupees(charge.amount) + ' for ' + values.name.trim() + ' to room ' + booking.room + '.');
+  },
+  saveDate(values, id) {
+    const booking = findBooking(id);
+    if (!values.checkOut || values.checkOut <= today()) return showFormError('Choose a date after today. If the guest is leaving now, use Check out.');
+    if (!isFree(booking.room, booking.checkIn, values.checkOut, booking.id)) return showFormError('Room ' + booking.room + ' is booked for another guest before then. Choose an earlier date.');
+    const oldDate = booking.checkOut;
+    booking.checkOut = values.checkOut;
+    finish('Changed check-out for ' + booking.name + ', room ' + booking.room + ', from ' + showDate(oldDate) + ' to ' + showDate(booking.checkOut) + '.');
+  },
+  saveCancel(values, id) {
+    const booking = findBooking(id);
+    const paid = paidBy(booking);
+    booking.status = 'cancelled';
+    if (values.refund) addPayment(booking, -paid, values.method);
+    const money = !paid ? '' : values.refund ? ' Gave back ' + rupees(paid) + ' by ' + values.method + '.' : ' Kept the ' + rupees(paid) + ' advance.';
+    finish('Cancelled booking for ' + booking.name + ', room ' + booking.room + '.' + money);
+  },
+  saveRepair(values, room) {
+    if (!values.note.trim()) return showFormError('Say what is wrong so the owner knows.');
+    data.rooms[room] = { condition: 'repair', note: values.note.trim() };
+    finish('Marked room ' + room + ' for repair: ' + values.note.trim() + '.');
+  },
+  countCash(values) {
+    const amount = Number(values.amount);
+    if (values.amount === '' || !Number.isInteger(amount) || amount < 0) return showToast('Enter the cash you counted.');
+    const expected = data.openingCash + cashToday();
+    data.cashCount = { amount: amount, difference: amount - expected, time: timeNow() };
+    finish('Counted ' + rupees(amount) + ' in the drawer. Expected ' + rupees(expected) + '.');
+  },
+  addNote(values) {
+    if (!values.text.trim()) return showToast('Write the note first.');
+    data.notes.unshift({ text: values.text.trim(), by: view, when: showDate(today()) + ', ' + timeNow(), done: false });
+    finish('Added note: ' + values.text.trim());
+  }
+};
+
+function createBooking(guest, values, room, checkIn, status, source) {
+  const booking = {
+    id: Math.max(...data.bookings.map(item => item.id)) + 1,
+    room: room,
+    name: guest.name,
+    phone: guest.phone,
+    guests: Number(values.guests),
+    source: source,
+    checkIn: checkIn,
+    checkOut: values.checkOut,
+    status: status,
+    idChecked: false,
+    extras: [],
+    payments: []
+  };
+  data.bookings.push(booking);
+  return booking;
+}
+
+document.addEventListener('click', event => {
+  const target = event.target.closest('[data-action]');
+  if (target) actions[target.dataset.action](target.dataset.value);
+});
+
+document.addEventListener('submit', event => {
+  event.preventDefault();
+  const target = event.target;
+  forms[target.dataset.form](Object.fromEntries(new FormData(target)), target.dataset.value);
+});
+
+document.addEventListener('input', event => {
+  if (event.target.matches('[data-search]')) {
+    bookingSearch = event.target.value;
+    document.getElementById('bookingList').innerHTML = bookingRows();
+  }
+});
+
+document.addEventListener('change', event => {
+  if (event.target.matches('[data-payment-date]')) {
+    paymentDate = event.target.value || today();
+    render();
+  }
+  const bookingForm = event.target.closest('[data-form="saveBooking"]');
+  if (bookingForm && event.target.type === 'date') updateFreeRooms(bookingForm);
+});
+
+render();
+setInterval(showClock, 30000);
+</script>
+</body>
+</html>
